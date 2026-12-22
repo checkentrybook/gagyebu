@@ -76,6 +76,7 @@ h2{font-size:17px;font-weight:600;margin:40px 0 8px}p{margin:0}.m{color:var(--mu
 <p class="m">직접 고른 분류예요. 지우면 다시 자동으로 골라요.</p><div id="learn"></div>
 <h2>전체 지우기</h2>
 <button class="sec warn" id="wipe">모든 기록 지우기</button>
+<h2>앱 버전</h2><p class="m">12월 22일 · 3</p><button class="sec" id="upd" style="margin-top:12px">새 버전 확인</button>
 </section>
 </main>
 
@@ -315,6 +316,9 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   S.e.push(...add);S.learn={...n.learn,...S.learn};S.budget||=n.budget;const sid=new Set(S.subs.map(x=>x.id));S.subs.push(...n.subs.filter(x=>!sid.has(x.id)));S.goals={...n.goals,...S.goals};save();draw();toast(add.length?`${add.length}개를 불러왔어요`:'이미 모두 있는 기록이에요',add.length?before:null)}catch{toast('가계부 백업 파일이 아니에요')}};
 let armed;$('wipe').onclick=()=>{const b=$('wipe');if(!armed){b.textContent='정말 지울까요? 한 번 더 누르세요';armed=setTimeout(()=>{armed=0;b.textContent='모든 기록 지우기'},4000);return}
   clearTimeout(armed);armed=0;b.textContent='모든 기록 지우기';const before=JSON.stringify(S);S.e=[];S.learn={};demo=false;save();draw();toast('모두 지웠어요',before)};
+$('upd').onclick=async()=>{ // 저장된 화면만 새로 받음. 기록(localStorage)은 건드리지 않음
+  toast('확인하고 있어요');try{const x=await fetch('./',{cache:'reload'});if(!x.ok)throw 0;const c=await caches.open('gagyebu-3');await c.put('./',x);location.reload()}catch{toast('인터넷 연결을 확인해 주세요')}};
+if(DEMO)$('upd').hidden=true;
 $('budget').oninput=e=>{const n=Math.min(1e9,+e.target.value.replace(/\D/g,''));S.budget=n;e.target.value=n?n.toLocaleString('ko-KR'):'';save()};
 
 /* ───── 고치기 ───── */
@@ -381,5 +385,6 @@ addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open&&!$('sdlg').open)draw()});
 draw();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({line:$('line').value,picks,tab}));hot?.ready?.(d=>{if(d?.line)$('line').value=d.line;picks=d?.picks||{};if(d?.tab)tab=d.tab;draw()});
-if(!DEMO){navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js')}
+if(!DEMO){navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const sw=navigator.serviceWorker,had=!!sw.controller;sw.register('sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(()=>{});
+  let once;sw.addEventListener('controllerchange',()=>{if(!had||once)return;once=1;const go=()=>{if(!$('line').value&&!$('dlg').open&&!$('sdlg').open)location.reload();else setTimeout(go,3000)};go()})}} // 새 버전이 오면 적는 중이 아닐 때 새로고침
 </script></body></html>
