@@ -70,11 +70,12 @@ svg.l{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
 <style>
 #ana .hd,#list .hd{margin-top:4px}#fil{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 0;padding:0 20px;scrollbar-width:none}#fil button{flex:none;display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:22px;padding:0 14px;font-size:15px}#fil [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .split{display:flex;gap:2px;height:14px;margin:10px 0 6px}.split i{border-radius:4px;min-width:4px}
-#ana ul{margin:18px 0 0;padding:6px 18px;background:var(--soft);border-radius:18px;list-style:none}#ana li{padding:12px 0}#ana li+li{border-top:1px solid var(--line)}
-.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px;gap:24px 16px}.kpi .m{line-height:1.4;display:block}.kpi b{display:block;font-size:23px;letter-spacing:-.02em;line-height:1.3}
+.big.hero{font-size:clamp(28px,8.6vw,36px);margin:2px 0 4px}
+.cmp{margin-top:22px}.cr{display:block;width:100%;text-align:left;padding:9px 0}.ct{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}.ct b{font-size:15px;font-weight:600;white-space:nowrap}.ct .up{color:var(--bad)}.ct .dn{color:var(--c0)}.cb{display:block;position:relative;height:10px;border-radius:5px;background:var(--soft);margin-top:7px}.cb i{position:absolute;left:0;top:0;height:10px;border-radius:5px}.cb u,.ck2 u{position:absolute;top:-4px;width:3px;height:18px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg);transform:translateX(-50%)}.ck2{margin-top:8px}.ck2 u{position:static;display:inline-block;transform:none;height:14px;vertical-align:-2px;margin:0 4px 0 2px;box-shadow:none}
+.av.seg{margin-top:36px;padding:4px;border-radius:16px}.av.seg button{flex:1;width:auto;min-height:44px;border-radius:12px}.av+h2,.av+p+h2{margin-top:28px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px;gap:12px}.kpi .m{line-height:1.4;display:block}.kpi b{display:block;font-size:18px;letter-spacing:-.02em;line-height:1.3}
 #line2{display:block;width:100%;height:220px;touch-action:pan-y;margin-top:6px}#tip{min-height:26px}.key{display:flex;gap:16px;flex-wrap:wrap}.key span::before{content:"";display:inline-block;width:18px;border-top:2.5px solid var(--k);vertical-align:middle;margin-right:6px}.key .ds::before{border-top-style:dashed}
 #cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:13px;margin-top:10px}#cal button{position:relative;height:54px;border-radius:12px;overflow:hidden;background:var(--soft);line-height:1.35}#cal i{position:absolute;inset:0;background:var(--c0)}#cal span{position:relative}#cal .hi{color:#fff}#cal button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-1px}#cal button:disabled{opacity:.45;cursor:default}
-.df{display:grid;grid-template-columns:86px minmax(0,1fr) 92px;gap:8px;align-items:center;min-height:38px;font-size:15px}.df>span:last-child{text-align:right}.df .ax{position:relative;height:14px;border-left:1px solid var(--mute);margin-left:50%}.df .ax i{position:absolute;top:0;height:14px;border-radius:0 4px 4px 0}
 #ana table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}#ana th,#ana td{padding:9px 0 9px 4px;text-align:right;border-bottom:1px solid var(--line);font-weight:400;white-space:nowrap}#ana th:first-child{text-align:left;padding-left:0;white-space:normal}#ana thead{color:var(--mute)}#ana .on{font-weight:700;color:var(--ink)}
 .ln{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.ln>span:last-child{text-align:right;flex:none}
 </style>
@@ -107,7 +108,7 @@ svg.l{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
 <p class="m">직접 고른 분류예요. 지우면 다시 자동으로 골라요.</p><div id="learn"></div>
 <h2>전체 지우기</h2>
 <button class="sec warn" id="wipe">모든 기록 지우기</button>
-<h2>앱 버전</h2><p class="m">12월 22일 · 12</p><button class="sec" id="upd" style="margin-top:12px">새 버전 확인</button>
+<h2>앱 버전</h2><p class="m">12월 22일 · 13</p><button class="sec" id="upd" style="margin-top:12px">새 버전 확인</button>
 </section>
 </main>
 
@@ -362,7 +363,7 @@ function drawStats(){
   $('stats').innerHTML=h
 }
 /* ───── 통계 탭 ───── */
-let af=null,aday=null,lineData=null;
+let af=null,aday=null,av='flow',lineData=null;
 function drawAna(){
   if(af!==null&&!CATS[af])af=null;
   const f=x=>af===null||x.c===af,M=mode==='m',T=today(),end=last(at),cur=at===start(T),z=cur?T:end,E=of(at).filter(f),tot=sum(E),before=move(at,-1),pe=last(before);
@@ -377,7 +378,6 @@ function drawAna(){
   const pace=(tot-sum(E.filter(x=>x.c===5||isFix(x))))/el,exp=cur&&af!==5&&el>=(M?5:3)&&gone<n?Math.round((tot+pace*(n-gone))/100)*100:0,goal=M?(af===null?S.budget:S.goals[af]||0):0;
   // 분류별(전체) 또는 이름별(한 분류) 증감
   const grp=(L,k)=>{const o={};for(const x of L)(o[k(x)]??={n:x.n,c:x.c,v:0,k:0}).v+=x.a,o[k(x)].k++;return o},key=x=>af===null?x.c:norm(x.n),ga=grp(E,key),gb=grp(P,key);
-  const diff=[...new Set([...Object.keys(ga),...Object.keys(gb)])].map(k=>{const x=ga[k]||gb[k];return{n:af===null?CATS[x.c]:x.n,d:(ga[k]?.v||0)-(gb[k]?.v||0)}}).filter(x=>x.d).sort((a,b)=>b.d-a.d);
   // 같은 이름의 한 번 금액: 이 기간 평균 / 앞선 90일 평균
   const old=grp(S.e.filter(x=>f(x)&&x.d<at&&x.d>=plus(at,-90)),x=>norm(x.n)),now=grp(E,x=>norm(x.n));
   const price=Object.entries(now).filter(([k])=>old[k]?.k>1).map(([k,x])=>{const a=x.v/x.k,b=old[k].v/old[k].k;return{n:x.n,a,b,p:pc(a,b)}}).filter(x=>Math.abs(x.p)>=5).sort((a,b)=>Math.abs(b.p)-Math.abs(a.p)).slice(0,6);
@@ -385,41 +385,48 @@ function drawAna(){
   const wf=plus(z,-55)>first?plus(z,-55):first,wl=Math.round((D(z)-D(wf))/864e5)+1,wd=[0,0,0,0,0,0,0],wc=[0,0,0,0,0,0,0];
   for(let i=0;i<wl;i++)wc[(D(plus(wf,i)).getDay()+6)%7]++;for(const x of S.e)if(f(x)&&x.d>=wf&&x.d<=z&&(af===5||x.c!==5&&!isFix(x)))wd[(D(x.d).getDay()+6)%7]+=x.a;
   const wa=wd.map((v,i)=>wc[i]?Math.round(v/wc[i]):0),wm=wa.indexOf(Math.max(...wa)),W='월화수목금토일';
-  // 한눈에 요약
-  const I=[];if(pt&&tot!==pt)I.push(`${cmp}보다 <b>${won(Math.abs(tot-pt))}</b> ${tot>pt?'더':'덜'} 썼어요 (${signed(tot-pt)[0]}${Math.abs(pc(tot,pt))}%).`);
-  if(pt&&diff[0]?.d>0)I.push(`가장 많이 늘어난 것은 <b>${esc(diff[0].n)}</b>, ${won(diff[0].d)} 늘었어요.`);
-  if(exp)I.push(`이 속도면 ${M?'이번 달':'이번 주'}은 <b>${won(exp)}</b> 정도 쓸 것 같아요${goal?exp>goal?`. ${af===null?'예산':'목표'}보다 ${won(exp-goal)} 많아요`:`. ${af===null?'예산':'목표'} 안이에요`:''}.`);
-  if(wl>=14&&wa[wm])I.push(`평소 <b>${W[wm]}요일</b>에 가장 많이 써요. 하루 평균 ${won(wa[wm])}이에요.`);
-  if(!pt&&PA.length)I.push('지난 기간 기록이 다 차지 않아 비교는 다음부터 나와요.');
-  if(I.length)h+=`<ul>${I.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-  const K=[['쓴 돈',won(tot),pt?`${cmp} ${won(pt)}`:''],['하루 평균',won(Math.round((tot-sum(E.filter(isFix)))/el)),`${E.some(isFix)?'고정 비용 빼고 ':''}${el}일`],[cur?(M?'이번 달 예상':'이번 주 예상'):'기록',exp?won(exp):cur?'—':E.length+'번',exp?M?'고정 비용은 전부 넣고 계산':'고정 비용은 따로 계산':cur?af===5?'공과금은 예상하지 않아요':'며칠 더 쌓이면 나와요':''],['한 번에 평균',won(E.length?Math.round(tot/E.length):0),`${E.length}번`],['안 쓴 날',(el-days.length)+'일',`${el}일 중`],['가장 많이 쓴 날',days[0]?won(days[0][1]):'—',days[0]?dname(days[0][0]):'']];
-  h+=`<div class="kpi">${K.map(([a,b,c])=>`<div><span class="m">${a}</span><b>${b}</b><span class="m">${c}</span></div>`).join('')}</div>`;
-  {const fx=sum(E.filter(isFix)),rs=tot-fx;if(fx)h+=`<h2>고정 비용과 나머지</h2><div class="split"><i style="flex:${fx};background:var(--ink)"></i>${rs?`<i style="flex:${rs};background:var(--c0)"></i>`:''}</div>`+[['ink','고정 비용',fx],['c0','그때그때 쓴 돈',rs]].map(([c,a,v])=>`<div class="ln"><span><span class="dot" style="background:var(--${c})"></span> ${a}</span><span>${won(v)} <span class="m">${pct(v,tot)}</span></span></div>`).join('')}
-  h+=`<h2>쌓인 지출</h2><div class="key m"><span style="--k:${col}">${pname(at)}</span><span style="--k:var(--mute)">${M?pname(before):cur?'지난주':'그 전주'}</span>${goal?`<span class="ds" style="--k:var(--bad)">${af===null?'예산':'목표'}</span>`:''}</div>${M&&(E.some(isFix)||PA.some(isFix))?'<p class="m">고정 비용은 1일에 모두 넣고 그렸어요.</p>':''}<p class="m" id="tip" aria-live="polite"></p><svg id="line2" role="img" aria-label="날짜별로 쌓인 지출. 이번 합계 ${won(tot)}, 이전 같은 때 ${won(pt)}"></svg>`;
+  // 맨 위: 분류(또는 한 분류 안의 이름)를 지난 기간과 비교. 막대는 이번, 세로선은 지난번
+  const all=[...new Set([...Object.keys(ga),...Object.keys(gb)])].map(k=>{const x=ga[k]||gb[k];return{c:x.c,n:af===null?CATS[x.c]:x.n,v:ga[k]?.v||0,p:gb[k]?.v||0}}).sort((a,b)=>b.v-a.v||b.p-a.p),R=all.slice(0,8),more8=all.slice(8);
+  if(more8.length===1)R.push(more8[0]);else if(more8.length)R.push({c:7,n:`그 밖의 ${more8.length}가지`,v:more8.reduce((t,x)=>t+x.v,0),p:more8.reduce((t,x)=>t+x.p,0)});
+  const top8=Math.max(...R.map(x=>Math.max(x.v,x.p)),1),dt=tot-pt;
+  h+=pt?`<p class="m" style="margin-top:26px">${cmp}보다</p><p class="big hero">${dt?won(Math.abs(dt))+(dt>0?' 더 썼어요':' 덜 썼어요'):'똑같이 썼어요'}</p><p class="m">${won(tot)} · ${cmp} ${won(pt)}</p>`
+    :`<p class="m" style="margin-top:26px">${pname(at)}에 쓴 돈</p><p class="big hero">${won(tot)}</p><p class="m">${M?'한 달':'한 주'} 기록이 다 쌓이면 다음부터 비교가 나와요</p>`;
+  h+=`<div class="cmp">${R.map(x=>{const g=x.v-x.p,tap=af===null;return`<${tap?`button data-f="${x.c}"`:'div'} class="cr"><span class="ct"><span>${tap?dot(x.c)+' ':''}${esc(x.n)} <span class="m">${won(x.v)}</span></span>${pt?`<b class="${g>0?'up':g<0?'dn':'m'}">${g?signed(g):'같아요'}</b>`:''}</span><span class="cb"><i style="width:${x.v?Math.max(1.5,x.v/top8*100):0}%;background:var(--c${x.c})"></i>${pt&&x.p?`<u style="left:${x.p/top8*100}%"></u>`:''}</span></${tap?'button':'div'}>`}).join('')}</div>${pt?`<p class="m ck2"><u></u> 세로선은 ${cmp}${af===null?'. 분류를 누르면 자세히 나와요':''}</p>`:''}`;
+  h+=`<div class="seg av" role="group" aria-label="자세히 보기">${[['flow','흐름'],['day','날짜별'],['habit','습관']].map(([k,t])=>`<button data-av="${k}" aria-pressed="${av===k}">${t}</button>`).join('')}</div>`;
+  if(av==='flow'){
+  h+=`<h2>쌓인 지출</h2>${exp?`<p>이대로면 ${M?'말일':'일요일'}에 <b>${won(exp)}</b>${goal?exp>goal?`, ${af===null?'예산':'목표'}보다 ${won(exp-goal)} 많아요`:`, ${af===null?'예산':'목표'} 안이에요`:' 정도예요'}</p>`:''}<div class="key m" style="margin-top:10px"><span style="--k:${col}">${pname(at)}</span><span style="--k:var(--mute)">${M?pname(before):cur?'지난주':'그 전주'}</span>${goal?`<span class="ds" style="--k:var(--bad)">${af===null?'예산':'목표'}</span>`:''}</div>${M&&(E.some(isFix)||PA.some(isFix))?'<p class="m">고정 비용은 1일에 모두 넣고 그렸어요.</p>':''}<p class="m" id="tip" aria-live="polite"></p><svg id="line2" role="img" aria-label="날짜별로 쌓인 지출. 이번 합계 ${won(tot)}, 이전 같은 때 ${won(pt)}"></svg>`;
   const acc=(L,p,len)=>{const v=Array(len).fill(0);for(const x of L)v[M&&isFix(x)?0:Math.round((D(x.d)-D(p))/864e5)]+=x.a;for(let i=1;i<len;i++)v[i]+=v[i-1];return v};
-  lineData={a:acc(E.filter(x=>x.d<=z||isFix(x)),at,gone),b:acc(PA,before,Math.round((D(pe)-D(before))/864e5)+1),goal,col,M,n:Math.max(n,M?31:7)};
+  lineData={a:acc(E.filter(x=>x.d<=z||isFix(x)),at,gone),b:acc(PA,before,Math.round((D(pe)-D(before))/864e5)+1),goal,col,M,exp,len:n,n:Math.max(n,M?31:7)};
+  h+=`<div class="kpi">${[['하루 평균',won(Math.round((tot-sum(E.filter(isFix)))/el))],['한 번에',won(E.length?Math.round(tot/E.length):0)],['안 쓴 날',(el-days.length)+'일']].map(([a,b])=>`<div><span class="m">${a}</span><b>${b}</b></div>`).join('')}</div>${E.some(isFix)?'<p class="m" style="margin-top:8px">하루 평균은 고정 비용을 뺐어요.</p>':''}`;
+  {const ps=[-5,-4,-3,-2,-1,0].map(k=>move(at,k)),lab=p=>M?+p.slice(5,7)+'월':+p.slice(5,7)+'/'+ +p.slice(8),cs=af===null?used:[af],sub=af!==null?subsOf(af):[],by6=ps.map(p=>of(p)),
+    row=(name,fn,t)=>`<tr class="${t?'on':''}"><th scope="row">${name}</th>${by6.map((L,i)=>{const v=sum(L.filter(fn));return`<td class="${i===5?'on':''}">${v?short(v):'·'}</td>`}).join('')}</tr>`;
+    h+=`<h2>${M?'6개월':'6주'} 흐름</h2><table><thead><tr><th scope="col"></th>${ps.map((p,i)=>`<th scope="col" class="${i===5?'on':''}">${lab(p)}</th>`).join('')}</tr></thead><tbody>${cs.map(c=>row(CATS[c],x=>x.c===c)).join('')}${sub.map(u=>row(esc(u.n),x=>x.c===af&&subOf(x)===u)).join('')}${af===null?row('합계',()=>true,1):''}</tbody></table>`}
+  {const fx=sum(E.filter(isFix)),rs=tot-fx;if(fx)h+=`<h2>고정 비용과 나머지</h2><div class="split"><i style="flex:${fx};background:var(--ink)"></i>${rs?`<i style="flex:${rs};background:var(--c0)"></i>`:''}</div>`+[['ink','고정 비용',fx],['c0','그때그때 쓴 돈',rs]].map(([c,a,v])=>`<div class="ln"><span><span class="dot" style="background:var(--${c})"></span> ${a}</span><span>${won(v)} <span class="m">${pct(v,tot)}</span></span></div>`).join('')}
+  }else lineData=null;
+  if(av==='day'){
   if(M){const v=days.map(x=>x[1]).sort((a,b)=>a-b),q=k=>v[Math.floor(v.length*k)],lv=a=>a?a>=q(.75)?3:a>=q(.5)?2:a>=q(.25)?1:0:-1,op=[.12,.26,.44,1],off=(D(at).getDay()+6)%7;
     if(aday&&(aday<at||aday>end))aday=null;
     h+=`<h2>날짜별 지출</h2><p class="m">진할수록 많이 쓴 날이에요. 누르면 내용이 나와요.</p><div id="cal">${[...W].map(x=>`<span class="m" style="font-size:13px">${x}</span>`).join('')}${'<span></span>'.repeat(off)}${Array.from({length:n},(_,i)=>{const d=plus(at,i),a=day[d]||0,l=lv(a);return`<button data-day="${d}" aria-pressed="${aday===d}" aria-label="${dname(d)} ${won(a)}" ${a?'':'disabled'}>${l>=0?`<i style="opacity:${op[l]}"></i>`:''}<span class="${l===3?'hi':''}">${i+1}<br>${a?short(a):'&nbsp;'}</span></button>`}).join('')}</div>`;
     if(aday&&day[aday])h+=`<p style="margin-top:14px;font-weight:600">${dname(aday)} ${won(day[aday])}</p>`+E.filter(x=>x.d===aday).sort((a,b)=>b.a-a.a).map(x=>`<div class="ln"><span>${dot(x.c)} ${esc(x.n)} <span class="m">${CATS[x.c]}</span></span><span>${won(x.a)}</span></div>`).join('')}
-  if(pt&&diff.length){const L=diff.length>10?[...diff.slice(0,5),...diff.slice(-5)]:diff,mx=Math.max(...L.map(x=>Math.abs(x.d)));
-    h+=`<h2>무엇이 늘고 줄었나</h2><p class="m">${cmp}와 비교했어요.</p>`+L.map(x=>`<div class="df"><span>${esc(x.n)}</span><div class="ax"><i style="width:${Math.max(3,Math.abs(x.d)/mx*96)}%;${x.d>0?'left:0;background:var(--bad)':'right:100%;border-radius:4px 0 0 4px;background:var(--c0)'}"></i></div><span>${signed(x.d)}</span></div>`).join('')}
-  {const ps=[-5,-4,-3,-2,-1,0].map(k=>move(at,k)),lab=p=>M?+p.slice(5,7)+'월':+p.slice(5,7)+'/'+ +p.slice(8),cs=af===null?used:[af],sub=af!==null?subsOf(af):[],by6=ps.map(p=>of(p)),
-    row=(name,fn,t)=>`<tr class="${t?'on':''}"><th scope="row">${name}</th>${by6.map((L,i)=>{const v=sum(L.filter(fn));return`<td class="${i===5?'on':''}">${v?short(v):'·'}</td>`}).join('')}</tr>`;
-    h+=`<h2>${M?'6개월':'6주'} 흐름</h2><table><thead><tr><th scope="col"></th>${ps.map((p,i)=>`<th scope="col" class="${i===5?'on':''}">${lab(p)}</th>`).join('')}</tr></thead><tbody>${cs.map(c=>row(CATS[c],x=>x.c===c)).join('')}${sub.map(u=>row(esc(u.n),x=>x.c===af&&subOf(x)===u)).join('')}${af===null?row('합계',()=>true,1):''}</tbody></table>`}
+  else{const L=[0,1,2,3,4,5,6].map(k=>day[plus(at,k)]||0),mx=Math.max(...L,1);h+=`<h2>날짜별 지출</h2><div class="tr" style="grid-template-columns:repeat(7,minmax(0,1fr))">${L.map((v,i)=>`<div class="${plus(at,i)===T?'on':''}">${short(v)}<i style="height:${v?Math.max(3,v/mx*130):1}px;${plus(at,i)===T?`background:${col}`:''}"></i>${W[i]}</div>`).join('')}</div>`}
+  }
+  if(av==='habit'){const len=h.length;
   if(wl>=14&&wa[wm]){const mx=wa[wm];h+=`<h2>요일별 하루 평균</h2><p class="m">최근 ${Math.floor(wl/7)}주 기준${af===5?'':', 공과금과 고정 비용은 뺐어요'}</p><div class="tr" style="grid-template-columns:repeat(7,minmax(0,1fr))">${wa.map((v,i)=>`<div class="${i===wm?'on':''}">${short(v)}<i style="height:${v?Math.max(3,v/mx*130):1}px;${i===wm?`background:${col}`:''}"></i>${W[i]}</div>`).join('')}</div>`}
   if(price.length)h+=`<h2>한 번 살 때 금액 변화</h2><p class="m">앞선 석 달 평균과 비교했어요. 양이 달라져도 바뀔 수 있어요.</p>`+price.map(x=>`<div class="ln"><span>${esc(x.n)}<br><span class="m">${won(Math.round(x.b))} → ${won(Math.round(x.a))}</span></span><span>${x.p>0?'▲':'▼'} ${Math.abs(x.p)}%</span></div>`).join('');
   if(E.length){const top=Object.values(now).sort((a,b)=>b.k-a.k||b.v-a.v).slice(0,5);
     h+=`<h2>가장 큰 지출</h2>`+[...E].sort((a,b)=>b.a-a.a).slice(0,5).map(x=>`<div class="ln"><span>${dot(x.c)} ${esc(x.n)} <span class="m">${dname(x.d)}</span></span><span>${won(x.a)}</span></div>`).join('')
      +`<h2>자주 산 것</h2>`+top.map(x=>`<div class="ln"><span>${dot(x.c)} ${esc(x.n)} <span class="m">${x.k}번, 평균 ${won(Math.round(x.v/x.k))}</span></span><span>${won(x.v)}</span></div>`).join('')}
+  if(h.length===len)h+='<p class="m c" style="padding:40px 0">기록이 더 쌓이면 나와요</p>'}
+
   const keep=$('fil')?.scrollLeft||0;$('an').innerHTML=h;$('fil').scrollLeft=keep;drawLine()
 }
 function drawLine(at){
-  const g=$('line2');if(!g||!lineData)return;const{a,b,goal,col,M,n}=lineData,W=g.clientWidth||335,H=220,L=6,R=W-6,B=H-24,mx=Math.max(a.at(-1)||0,b.at(-1)||0,goal,1)*1.06,x=i=>L+i/(n-1)*(R-L),y=v=>B-v/mx*(B-10),pts=v=>v.map((k,i)=>x(i).toFixed(1)+','+y(k).toFixed(1)).join(' ');
+  const g=$('line2');if(!g||!lineData)return;const{a,b,goal,col,M,n,exp,len}=lineData,W=g.clientWidth||335,H=220,L=6,R=W-6,B=H-24,mx=Math.max(a.at(-1)||0,b.at(-1)||0,goal,exp||0,1)*1.06,x=i=>L+i/(n-1)*(R-L),y=v=>B-v/mx*(B-10),pts=v=>v.map((k,i)=>x(i).toFixed(1)+','+y(k).toFixed(1)).join(' ');
   const i=Math.max(0,Math.min(at??a.length-1,Math.max(a.length,b.length)-1)),lab=M?[0,9,19,29]:[0,1,2,3,4,5,6],t=k=>M?k+1+'일':'월화수목금토일'[k];
   g.setAttribute('viewBox',`0 0 ${W} ${H}`);
   g.innerHTML=`<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--line)"/>`+lab.map(k=>`<text x="${x(k)}" y="${H-5}" font-size="13" fill="var(--mute)" text-anchor="${k?k===n-1?'end':'middle':'start'}">${t(k)}</text>`).join('')
    +(goal?`<line x1="${L}" x2="${R}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="5 4"/>`:'')
+   +`<polygon points="${x(0)},${B} ${pts(a)} ${x(a.length-1)},${B}" fill="${col}" opacity=".08"/>`+(exp?`<line x1="${x(a.length-1)}" y1="${y(a.at(-1))}" x2="${x(len-1)}" y2="${y(exp)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>`:'')
    +`<line x1="${x(i)}" x2="${x(i)}" y1="6" y2="${B}" stroke="var(--line)"/><polyline points="${pts(b)}" fill="none" stroke="var(--mute)" stroke-width="2" opacity=".6" stroke-linejoin="round"/><polyline points="${pts(a)}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`
    +(i<b.length?`<circle cx="${x(i)}" cy="${y(b[i])}" r="4" fill="var(--mute)" stroke="var(--bg)" stroke-width="2"/>`:'')+(i<a.length?`<circle cx="${x(i)}" cy="${y(a[i])}" r="5" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`:'');
   $('tip').textContent=`${t(i)}${M?'':'요일'}까지 ${i<a.length?won(a[i]):'아직'} · 이전 ${won(b[Math.min(i,b.length-1)])}`
@@ -475,7 +482,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 let armed;$('wipe').onclick=()=>{const b=$('wipe');if(!armed){b.textContent='정말 지울까요? 한 번 더 누르세요';armed=setTimeout(()=>{armed=0;b.textContent='모든 기록 지우기'},4000);return}
   clearTimeout(armed);armed=0;b.textContent='모든 기록 지우기';const before=JSON.stringify(S);S.e=[];S.learn={};demo=false;save();draw();toast('모두 지웠어요',before)};
 $('upd').onclick=async()=>{ // 저장된 화면만 새로 받음. 기록(localStorage)은 건드리지 않음
-  toast('확인하고 있어요');try{const x=await fetch('./',{cache:'reload'});if(!x.ok)throw 0;const c=await caches.open('gagyebu-12');await c.put('./',x);location.reload()}catch{toast('인터넷 연결을 확인해 주세요')}};
+  toast('확인하고 있어요');try{const x=await fetch('./',{cache:'reload'});if(!x.ok)throw 0;const c=await caches.open('gagyebu-13');await c.put('./',x);location.reload()}catch{toast('인터넷 연결을 확인해 주세요')}};
 if(DEMO)$('upd').hidden=true;
 $('budget').oninput=e=>{const n=Math.min(1e9,+e.target.value.replace(/\D/g,''));S.budget=n;e.target.value=n?n.toLocaleString('ko-KR'):'';save()};
 
@@ -591,6 +598,7 @@ document.addEventListener('click',e=>{
   else if(d.m){at=move(at,+d.m);draw()}
   else if(d.at){at=d.at;drawStats()}
   else if(d.f){af=d.f==='all'?null:+d.f;aday=null;drawAna()}
+  else if(d.av){av=d.av;drawAna()}
   else if(d.day){aday=aday===d.day?null:d.day;drawAna()}
   else if(d.put!==undefined)putOpen(open,d.put,d.in||(more&&more!=='-'&&b.closest('.mo')?more:undefined));
   else if(d.new)subOpen(+d.new);
