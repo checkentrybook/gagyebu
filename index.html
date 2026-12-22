@@ -93,7 +93,7 @@ h2{font-size:17px;font-weight:600;margin:40px 0 8px}p{margin:0}.m{color:var(--mu
 <p class="m">직접 고른 분류예요. 지우면 다시 자동으로 골라요.</p><div id="learn"></div>
 <h2>전체 지우기</h2>
 <button class="sec warn" id="wipe">모든 기록 지우기</button>
-<h2>앱 버전</h2><p class="m">12월 22일 · 8</p><button class="sec" id="upd" style="margin-top:12px">새 버전 확인</button>
+<h2>앱 버전</h2><p class="m">12월 22일 · 9</p><button class="sec" id="upd" style="margin-top:12px">새 버전 확인</button>
 </section>
 </main>
 
@@ -233,13 +233,13 @@ const words=t=>t.toLowerCase().split(/[\s,·/]+/).filter(Boolean),subsOf=c=>S.su
 function subOf(e){const L=subsOf(e.c);if(!L.length||e.s==='-')return null;const m=e.s&&L.find(x=>x.id===e.s);if(m)return m;const i=look(e.n,L.map(x=>[...words(x.n),...x.w]));return i===null?null:L[i]}
 const PRE={0:[['고기','고기 삼겹살 목살 소고기 돼지고기 닭고기 한우 갈비 불고기 오리고기 정육점 햄 소시지'],['생선·해산물','고등어 갈치 오징어 새우 조기 연어 멸치 조개 전복 낙지 굴비 미역 김'],['채소','야채 배추 상추 시금치 파 대파 양파 마늘 무 오이 호박 당근 감자 고구마 버섯 고추 콩나물 두부'],['과일','사과 배 귤 감 포도 딸기 수박 참외 복숭아 바나나 오렌지 토마토 블루베리'],['우유·계란','달걀 두유 치즈 요거트 요구르트 버터'],['간식·음료','과자 빵 떡 아이스크림 초콜릿 주스 콜라 사이다 음료수 커피믹스']],1:[['카페','커피 라떼 아메리카노 스타벅스 투썸 이디야 메가커피 컴포즈 빽다방'],['배달','배민 요기요 쿠팡이츠 치킨 피자']]};
 
-/* ───── 고정 비용: done은 마지막으로 기록한 달. 그래서 지운 기록이 다시 생기지 않음 ───── */
+/* ───── 고정 비용: 날짜와 상관없이 달이 시작되면 그 달 것을 모두 기록. done은 마지막으로 기록한 달. 그래서 지운 기록이 다시 생기지 않음 ───── */
 const fullName=f=>(f.n+(f.d?' '+f.d:'')).slice(0,60),group=n=>S.fix.filter(f=>norm(f.n)===norm(n));
 const isFix=x=>x.id.startsWith('f:'),due=(f,m)=>{const[y,k]=m.split('-').map(Number);return m+'-'+pad(Math.min(f.day,new Date(y,k,0).getDate()))};
-const nextDue=f=>due(f,shift(f.done,1)),dayName=d=>d===31?'말일':d+'일';
-function runFix(){let k=0;const T=today();for(const f of S.fix)for(let i=0;i<120&&nextDue(f)<=T;i++){const m=shift(f.done,1),id=`f:${f.id}:${m}`;f.done=m;if(!S.e.some(x=>x.id===id)){S.e.push({id,d:due(f,m),n:fullName(f),a:f.a,c:f.c,t:0});k++}}
+const recOf=(f,m)=>S.e.find(x=>x.id===`f:${f.id}:${m}`),dayName=d=>d===31?'말일':d+'일';
+function runFix(){let k=0;const T=today().slice(0,7);for(const f of S.fix)for(let i=0;i<120&&shift(f.done,1)<=T;i++){const m=shift(f.done,1),id=`f:${f.id}:${m}`;f.done=m;if(!S.e.some(x=>x.id===id)){S.e.push({id,d:due(f,m),n:fullName(f),a:f.a,c:f.c,t:0});k++}}
   if(k)save();return k}
-const upcoming=(to,f=()=>true)=>S.fix.filter(x=>f(x)&&nextDue(x)>today()&&nextDue(x)<=to); // 앞으로 나갈 것
+const upcoming=()=>S.e.filter(x=>isFix(x)&&x.d>today()); // 합계에는 들어갔지만 아직 날짜가 안 된 것
 
 /* ───── 화면 ───── */
 let mode='m',at=today().slice(0,8)+'01',subEd=null,more=null,zero=false,fopen=false,fgrp=null,fixEd=null,fcat=null,ftouch=false,open=null,tab='home',picks={},act=0,editing=null,ecat=0,timer;
@@ -249,7 +249,7 @@ const sum=a=>a.reduce((s,x)=>s+x.a,0),shift=(m,k)=>{const[y,n]=m.split('-').map(
 // 기간: at은 그 달의 1일 또는 그 주의 월요일
 const D=d=>{const[y,m,n]=d.split('-').map(Number);return new Date(y,m-1,n,12)},plus=(d,k)=>{const x=D(d);x.setDate(x.getDate()+k);return iso(x)};
 const start=d=>mode==='m'?d.slice(0,8)+'01':plus(d,-((D(d).getDay()+6)%7)),move=(p,k)=>mode==='m'?shift(p.slice(0,7),k)+'-01':plus(p,7*k),last=p=>plus(move(p,1),-1);
-const of=p=>{const z=last(p);return S.e.filter(x=>x.d>=p&&x.d<=z)},md=d=>+d.slice(5,7)+'월 '+ +d.slice(8)+'일';
+const of=p=>{const z=last(p);const y=mode==='w'&&z>today()?today():z;return S.e.filter(x=>x.d>=p&&x.d<=y)},md=d=>+d.slice(5,7)+'월 '+ +d.slice(8)+'일';
 const pname=p=>{const y=p.slice(0,4)===today().slice(0,4)?'':p.slice(0,4)+'년 ';if(mode==='m')return y+ +p.slice(5,7)+'월';const z=last(p);return y+md(p)+' ~ '+(z.slice(5,7)===p.slice(5,7)?+z.slice(8)+'일':md(z))};
 const head=()=>`<div class="seg" role="group" aria-label="기간"><button data-mode="m" aria-pressed="${mode==='m'}">월별</button><button data-mode="w" aria-pressed="${mode==='w'}">주별</button></div><div class="mon"><button data-m="-1" aria-label="이전">‹</button><span>${pname(at)}</span><button data-m="1" aria-label="다음" ${at>=start(today())?'disabled':''}>›</button></div>`;
 const goalBar=(s,g)=>`<div class="bar ${s>g?'over':''}"><i style="width:${Math.min(100,s/g*100)}%"></i></div><span class="m">목표 ${won(g)} ${s>g?`· ${won(s-g)} 넘었어요`:`· ${won(g-s)} 남았어요`}</span>`;
@@ -263,7 +263,7 @@ const room=()=>S.cats.filter(Boolean).length<MAX;
 function current(){const p=parse($('line').value);p.items=p.items.map((x,i)=>{const k=i+'|'+norm(x.n),r=classify(x.n);return{...x,k,auto:r.c,how:r.how,c:CATS[picks[k]]?picks[k]:r.c}});return p}
 function drawInput(){
   const p=current(),L=p.items,has=!!L.length;$('clr').hidden=!$('line').value;
-  const freq={};for(const x of S.e){const f=freq[x.n]??={k:0,t:''};f.k++;if(x.d>f.t)f.t=x.d}
+  const freq={};for(const x of S.e){if(isFix(x))continue;const f=freq[x.n]??={k:0,t:''};f.k++;if(x.d>f.t)f.t=x.d}
   $('quick').hidden=has;$('quick').innerHTML=Object.entries(freq).filter(([,f])=>f.k>1&&f.t>=ago(90)).sort((a,b)=>b[1].k-a[1].k).slice(0,8).map(([n])=>`<button data-q="${esc(n)}">${esc(n)}</button>`).join('');
   if(!has){$('pv').innerHTML='';act=0;return}
   if(act>=L.length)act=0;
@@ -293,18 +293,18 @@ function donut(by,tot){
 const pct=(a,t)=>{const p=a/t*100;return p>0&&p<1?'1%↓':Math.round(p)+'%'};
 const addFix='<button class="sec" data-fix="new" style="margin-top:12px">+ 고정 비용 추가</button>';
 function fixList(){const F=[...S.fix].sort((a,b)=>a.day-b.day),G=[];for(const f of F){const g=G.find(g=>norm(g[0].n)===norm(f.n));g?g.push(f):G.push([f])}
-        const when=f=>`매달 ${dayName(f.day)}, 다음은 ${md(nextDue(f))}`;
+        const when=f=>`매달 ${dayName(f.day)}${recOf(f,today().slice(0,7))?.d>today()?' · 아직 안 나감':''}`;
         return G.map(g=>{const k=norm(g[0].n),on=fgrp===k,one=g.length===1;
           return`<button class="sb" data-fgrp="${esc(k)}" aria-expanded="${on}"><span><span>${dot(g[0].c)} ${esc(g[0].n)}</span><span>${won(sum(g))}</span></span><span class="m">${one?(g[0].d?esc(g[0].d)+' · ':'')+when(g[0]):`세부 ${g.length}개`}</span></button>`
            +(on?`<div class="mo">${g.map(f=>`<button class="sb" data-fix="${esc(f.id)}"><span><span>${f.d?esc(f.d):one?'전체':'나머지'}</span><span>${won(f.a)}</span></span><span class="m">${when(f)}${f.m?'<br>'+esc(f.m):''}</span></button>`).join('')}<p class="m">누르면 고칠 수 있어요</p><button class="add" data-fixin="${esc(g[0].id)}">세부 추가</button></div>`:'')}).join('')}
 function drawStats(){
   const E=of(at),tot=sum(E),now=start(today()),cur=at===now,M=mode==='m',by=CATS.map((_,c)=>({s:sum(E.filter(x=>x.c===c))}));
   // 지금 기간은 지난 기간의 '같은 날까지'와 비교
-  const before=move(at,-1),upto=M?before.slice(0,8)+today().slice(8):plus(before,(D(today()).getDay()+6)%7),P=of(before).filter(x=>!cur||x.d<=upto),pt=sum(P),d=tot-pt;
+  const before=move(at,-1),upto=M?before.slice(0,8)+today().slice(8):plus(before,(D(today()).getDay()+6)%7),P=of(before).filter(x=>!cur||x.d<=upto||M&&isFix(x)),pt=sum(P),d=tot-pt;
   let h=head()+`<p class="big">${won(tot)}</p>`;
   if(tot&&pt)h+=`<p class="m c">${cur?(M?'지난달':'지난주')+' 이맘때':M?'그 전달':'그 전주'}보다 ${d?won(Math.abs(d))+(d>0?' 더 썼어요':' 덜 썼어요'):'같아요'}</p>`;
-  if(S.budget&&M){const ups=cur?sum(upcoming(last(at))):0,left=S.budget-tot,days=+last(at).slice(8)-+today().slice(8)+1;
-    h+=`<div class="bar ${left<0?'over':''}"><i style="width:${Math.min(100,tot/S.budget*100)}%"></i></div><p class="m c">${left<0?`예산보다 ${won(-left)} 넘었어요`:cur?`예산에서 ${won(left)} 남았어요<br>${ups?`나갈 고정 비용 ${won(ups)}을 빼면 `:''}${left>ups?`하루 ${won(Math.floor((left-ups)/days/100)*100)} 정도 쓸 수 있어요`:'더 쓸 돈이 없어요'}`:`예산에서 ${won(left)} 남겼어요`}</p>`}
+  if(S.budget&&M){const left=S.budget-tot,days=+last(at).slice(8)-+today().slice(8)+1;
+    h+=`<div class="bar ${left<0?'over':''}"><i style="width:${Math.min(100,tot/S.budget*100)}%"></i></div><p class="m c">${left<0?`예산보다 ${won(-left)} 넘었어요`:cur?`예산에서 ${won(left)} 남았어요<br>하루 ${won(Math.floor(left/days/100)*100)} 정도 쓸 수 있어요`:`예산에서 ${won(left)} 남겼어요`}</p>`}
   h+=tot?donut(by,tot):`<p class="m c" style="padding:36px 0">${S.e.length?(M?'이 달에는':'이 주에는')+' 기록이 없어요':'위 칸에 ‘두부 3000’처럼 적어 보세요.<br>분류는 자동으로 골라 드려요'}</p>`;
   const n0=by.filter((x,i)=>CATS[i]&&!x.s).length;
   h+=by.map((x,i)=>({...x,i})).filter(x=>CATS[x.i]&&(x.s||zero||open===x.i)).sort((a,b)=>b.s-a.s||a.i-b.i).map(({s,i})=>{
@@ -315,10 +315,10 @@ function drawStats(){
          +(more===x.id?`<div class="mo"><p class="m">${M?'지난달':'지난주'} ${won(p)}</p>${R.length?names(R,i):''}${x.id==='-'?'':`<button class="add" data-sub="${esc(x.id)}">이 항목 고치기</button>`}</div>`:'')).join(''):names(rest,i))
        +`<button class="add" data-new="${i}">세부 항목 추가</button><button class="add" data-goal="${i}">${g?'목표 바꾸기':'목표 정하기'}</button>${i>7?`<button class="add" data-editcat="${i}">분류 고치기</button>`:''}</div>`}
     return r}).join('')+(n0?`<button class="add" data-zero="1" style="min-height:56px">${zero?'안 쓴 분류 숨기기':`안 쓴 분류 ${n0}개 보기`}</button>`:'')+(room()?'<button class="add" data-newcat="1" style="min-height:56px">+ 새 분류 추가</button>':'');
-  if(M){h+='<h2>고정 비용</h2>';const F=[...S.fix].sort((a,b)=>a.day-b.day),up=cur?upcoming(last(at)):[];
-    if(F.length){h+=`<button class="row" data-fopen="1" aria-expanded="${fopen}"><span class="g">매달 ${F.length}건${up.length?` <span class="m">이번 달 ${won(sum(up))} 남음</span>`:''}</span><span>${won(sum(F))}</span></button>`;
+  if(M){h+='<h2>고정 비용</h2>';const F=[...S.fix].sort((a,b)=>a.day-b.day),up=cur?upcoming():[];
+    if(F.length){h+=`<button class="row" data-fopen="1" aria-expanded="${fopen}"><span class="g">매달 ${F.length}건${up.length?` <span class="m">아직 안 나간 돈 ${won(sum(up))}</span>`:''}</span><span>${won(sum(F))}</span></button>`;
       if(fopen)h+='<div class="sub">'+fixList()+'</div>'}
-    else h+='<p class="m">관리비, 보험료, 저축처럼 매달 나가는 돈은 한 번만 적어 두면 날짜에 맞춰 알아서 기록돼요.</p>';
+    else h+='<p class="m">관리비, 보험료, 저축처럼 매달 나가는 돈은 한 번만 적어 두면 매달 합계에 알아서 들어가요.</p>';
     h+=addFix}
   if(S.e.length){
     const f=x=>open===null||x.c===open,col=`background:var(--${open===null?'ink':'c'+open})`;
@@ -335,13 +335,13 @@ function drawAna(){
   const f=x=>af===null||x.c===af,M=mode==='m',T=today(),end=last(at),cur=at===start(T),z=cur?T:end,E=of(at).filter(f),tot=sum(E),before=move(at,-1),pe=last(before);
   const first=S.e.reduce((m,x)=>x.d<m?x.d:m,z),n=Math.round((D(end)-D(at))/864e5)+1,gone=Math.round((D(z)-D(at))/864e5)+1; // 첫 기록, 전체 날수, 지난 날수
   const el=first>at?Math.round((D(z)-D(first))/864e5)+1:gone; // 앱을 쓰기 시작한 날부터 셈
-  const upto=cur?(plus(before,gone-1)<pe?plus(before,gone-1):pe):pe,PA=of(before).filter(f),P=first>plus(before,M?6:0)?[]:PA.filter(x=>x.d<=upto),pt=sum(P),col=af===null?'var(--ink)':`var(--c${af})`,prevN=M?'지난달':'지난주',cmp=cur?prevN+' 이맘때':M?'그 전달':'그 전주';
+  const upto=cur?(plus(before,gone-1)<pe?plus(before,gone-1):pe):pe,PA=of(before).filter(f),P=first>plus(before,M?6:0)?[]:PA.filter(x=>x.d<=upto||M&&isFix(x)),pt=sum(P),col=af===null?'var(--ink)':`var(--c${af})`,prevN=M?'지난달':'지난주',cmp=cur?prevN+' 이맘때':M?'그 전달':'그 전주';
   const used=order().filter(c=>S.e.some(x=>x.c===c)),signed=v=>(v>0?'+':v<0?'−':'')+won(Math.abs(v)),pc=(a,b)=>Math.round((a-b)/b*100);
   let h=head()+`<div id="fil" role="group" aria-label="분류 고르기"><button data-f="all" aria-pressed="${af===null}">전체</button>${used.map(c=>`<button data-f="${c}" aria-pressed="${af===c}">${dot(c)}${CATS[c]}</button>`).join('')}</div>`;
   if(!E.length&&!PA.length){$('an').innerHTML=h+'<p class="m c" style="padding:48px 0">이 기간에는 분석할 기록이 없어요</p>';lineData=null;return}
-  const day={};for(const x of E)day[x.d]=(day[x.d]||0)+x.a;const days=Object.entries(day).sort((a,b)=>b[1]-a[1]);
-  // 예상 = 쓴 돈 + 나갈 고정 비용 + 나머지 속도(공과금·고정 비용은 하루 속도에서 뺌)
-  const ups=cur?sum(upcoming(end,f)):0,pace=(tot-sum(E.filter(x=>x.c===5||isFix(x))))/el,exp=cur&&(af!==5||ups)&&el>=(M?5:3)&&gone<n?Math.round((tot+ups+pace*(n-gone))/100)*100:0,goal=M?(af===null?S.budget:S.goals[af]||0):0;
+  const day={};for(const x of E)day[x.d]=(day[x.d]||0)+x.a;const days=Object.entries(day).filter(x=>x[0]<=z).sort((a,b)=>b[1]-a[1]);
+  // 예상 = 쓴 돈(고정 비용 전부 포함) + 나머지 속도(공과금·고정 비용은 하루 속도에서 뺌)
+  const pace=(tot-sum(E.filter(x=>x.c===5||isFix(x))))/el,exp=cur&&af!==5&&el>=(M?5:3)&&gone<n?Math.round((tot+pace*(n-gone))/100)*100:0,goal=M?(af===null?S.budget:S.goals[af]||0):0;
   // 분류별(전체) 또는 이름별(한 분류) 증감
   const grp=(L,k)=>{const o={};for(const x of L)(o[k(x)]??={n:x.n,c:x.c,v:0,k:0}).v+=x.a,o[k(x)].k++;return o},key=x=>af===null?x.c:norm(x.n),ga=grp(E,key),gb=grp(P,key);
   const diff=[...new Set([...Object.keys(ga),...Object.keys(gb)])].map(k=>{const x=ga[k]||gb[k];return{n:af===null?CATS[x.c]:x.n,d:(ga[k]?.v||0)-(gb[k]?.v||0)}}).filter(x=>x.d).sort((a,b)=>b.d-a.d);
@@ -359,12 +359,12 @@ function drawAna(){
   if(wl>=14&&wa[wm])I.push(`평소 <b>${W[wm]}요일</b>에 가장 많이 써요. 하루 평균 ${won(wa[wm])}이에요.`);
   if(!pt&&PA.length)I.push('지난 기간 기록이 다 차지 않아 비교는 다음부터 나와요.');
   if(I.length)h+=`<ul>${I.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-  const K=[['쓴 돈',won(tot),pt?`${cmp} ${won(pt)}`:''],['하루 평균',won(Math.round(tot/el)),`${el}일 기준`],[cur?(M?'이번 달 예상':'이번 주 예상'):'기록',exp?won(exp):cur?'—':E.length+'번',exp?ups?`나갈 고정 비용 ${won(ups)} 포함`:'고정 비용은 따로 계산':cur?af===5?'공과금은 예상하지 않아요':'며칠 더 쌓이면 나와요':''],['한 번에 평균',won(E.length?Math.round(tot/E.length):0),`${E.length}번`],['안 쓴 날',(el-days.length)+'일',`${el}일 중`],['가장 많이 쓴 날',days[0]?won(days[0][1]):'—',days[0]?dname(days[0][0]):'']];
+  const K=[['쓴 돈',won(tot),pt?`${cmp} ${won(pt)}`:''],['하루 평균',won(Math.round((tot-sum(E.filter(isFix)))/el)),`${E.some(isFix)?'고정 비용 빼고 ':''}${el}일`],[cur?(M?'이번 달 예상':'이번 주 예상'):'기록',exp?won(exp):cur?'—':E.length+'번',exp?M?'고정 비용은 전부 넣고 계산':'고정 비용은 따로 계산':cur?af===5?'공과금은 예상하지 않아요':'며칠 더 쌓이면 나와요':''],['한 번에 평균',won(E.length?Math.round(tot/E.length):0),`${E.length}번`],['안 쓴 날',(el-days.length)+'일',`${el}일 중`],['가장 많이 쓴 날',days[0]?won(days[0][1]):'—',days[0]?dname(days[0][0]):'']];
   h+=`<div class="kpi">${K.map(([a,b,c])=>`<div><span class="m">${a}</span><b>${b}</b><span class="m">${c}</span></div>`).join('')}</div>`;
   {const fx=sum(E.filter(isFix)),rs=tot-fx;if(fx)h+=`<h2>고정 비용과 나머지</h2><div class="split"><i style="flex:${fx};background:var(--ink)"></i>${rs?`<i style="flex:${rs};background:var(--c0)"></i>`:''}</div>`+[['ink','고정 비용',fx],['c0','그때그때 쓴 돈',rs]].map(([c,a,v])=>`<div class="ln"><span><span class="dot" style="background:var(--${c})"></span> ${a}</span><span>${won(v)} <span class="m">${pct(v,tot)}</span></span></div>`).join('')}
-  h+=`<h2>쌓인 지출</h2><div class="key m"><span style="--k:${col}">${pname(at)}</span><span style="--k:var(--mute)">${M?pname(before):cur?'지난주':'그 전주'}</span>${goal?`<span class="ds" style="--k:var(--bad)">${af===null?'예산':'목표'}</span>`:''}</div><p class="m" id="tip" aria-live="polite"></p><svg id="line2" role="img" aria-label="날짜별로 쌓인 지출. 이번 합계 ${won(tot)}, 이전 같은 때 ${won(pt)}"></svg>`;
-  const acc=(L,p,len)=>{const v=Array(len).fill(0);for(const x of L)v[Math.round((D(x.d)-D(p))/864e5)]+=x.a;for(let i=1;i<len;i++)v[i]+=v[i-1];return v};
-  lineData={a:acc(E.filter(x=>x.d<=z),at,gone),b:acc(PA,before,Math.round((D(pe)-D(before))/864e5)+1),goal,col,M,n:Math.max(n,M?31:7)};
+  h+=`<h2>쌓인 지출</h2><div class="key m"><span style="--k:${col}">${pname(at)}</span><span style="--k:var(--mute)">${M?pname(before):cur?'지난주':'그 전주'}</span>${goal?`<span class="ds" style="--k:var(--bad)">${af===null?'예산':'목표'}</span>`:''}</div>${M&&(E.some(isFix)||PA.some(isFix))?'<p class="m">고정 비용은 1일에 모두 넣고 그렸어요.</p>':''}<p class="m" id="tip" aria-live="polite"></p><svg id="line2" role="img" aria-label="날짜별로 쌓인 지출. 이번 합계 ${won(tot)}, 이전 같은 때 ${won(pt)}"></svg>`;
+  const acc=(L,p,len)=>{const v=Array(len).fill(0);for(const x of L)v[M&&isFix(x)?0:Math.round((D(x.d)-D(p))/864e5)]+=x.a;for(let i=1;i<len;i++)v[i]+=v[i-1];return v};
+  lineData={a:acc(E.filter(x=>x.d<=z||isFix(x)),at,gone),b:acc(PA,before,Math.round((D(pe)-D(before))/864e5)+1),goal,col,M,n:Math.max(n,M?31:7)};
   if(M){const v=days.map(x=>x[1]).sort((a,b)=>a-b),q=k=>v[Math.floor(v.length*k)],lv=a=>a?a>=q(.75)?3:a>=q(.5)?2:a>=q(.25)?1:0:-1,op=[.12,.26,.44,1],off=(D(at).getDay()+6)%7;
     if(aday&&(aday<at||aday>end))aday=null;
     h+=`<h2>날짜별 지출</h2><p class="m">진할수록 많이 쓴 날이에요. 누르면 내용이 나와요.</p><div id="cal">${[...W].map(x=>`<span class="m" style="font-size:13px">${x}</span>`).join('')}${'<span></span>'.repeat(off)}${Array.from({length:n},(_,i)=>{const d=plus(at,i),a=day[d]||0,l=lv(a);return`<button data-day="${d}" aria-pressed="${aday===d}" aria-label="${dname(d)} ${won(a)}" ${a?'':'disabled'}>${l>=0?`<i style="opacity:${op[l]}"></i>`:''}<span class="${l===3?'hi':''}">${i+1}<br>${a?short(a):'&nbsp;'}</span></button>`}).join('')}</div>`;
@@ -397,7 +397,7 @@ addEventListener('resize',()=>drawLine());
 function drawList(){
   const q=norm($('q').value),all=(q?S.e.filter(x=>norm(x.n).includes(q)||norm(CATS[x.c]).includes(q)||norm(subOf(x)?.n||'').includes(q)):of(at)).sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t),L=all.slice(0,300);
   let h=q?`<p class="m" style="margin-top:14px">${all.length}개, 모두 ${won(sum(all))}${all.length>300?'. 최근 300개만 보여요':''}</p>`:head(),day='';
-  for(const x of L){if(x.d!==day){day=x.d;h+=`<div class="day"><span>${dname(x.d)}</span><span>${won(sum(all.filter(y=>y.d===x.d)))}</span></div>`}
+  for(const x of L){if(x.d!==day){day=x.d;h+=`<div class="day"><span>${dname(x.d)}${x.d>today()?' · 예정':''}</span><span>${won(sum(all.filter(y=>y.d===x.d)))}</span></div>`}
     h+=`<div class="rw"><button class="row" data-id="${esc(x.id)}">${dot(x.c)}<span class="g">${esc(x.n)} <span class="m">${CATS[x.c]}${isFix(x)?' · 고정':''}</span></span><span>${won(x.a)}</span></button><button class="x" data-rm="${esc(x.id)}" aria-label="${esc(x.n)} ${won(x.a)} 삭제">×</button></div>`}
   $('rows').innerHTML=h+(L.length?'<p class="m c" style="padding-top:20px">누르면 고치고, ×를 누르면 지워요</p>':'<p class="m c" style="padding:48px 0">기록이 없어요</p>')
 }
@@ -415,7 +415,7 @@ function drawNotes(){
   if(!demo&&S.e.length>=20&&(!S.backup||S.backup<ago(30)))h+='<div class="note">백업한 지 오래됐어요. <button id="gobk">백업하러 가기</button></div>';
   $('notes').innerHTML=h
 }
-function draw(){const k=runFix();if(k)setTimeout(()=>toast(`고정 비용 ${k}건을 기록했어요`));drawNotes();if(tab==='home'){drawInput();drawStats()}if(tab==='ana')drawAna();if(tab==='list')drawList();if(tab==='set')drawSet();
+function draw(){const k=runFix();if(k)setTimeout(()=>toast(`고정 비용 ${k}건을 넣었어요`));drawNotes();if(tab==='home'){drawInput();drawStats()}if(tab==='ana')drawAna();if(tab==='list')drawList();if(tab==='set')drawSet();
   for(const t of['home','ana','list','set'])$(t).hidden=t!==tab;document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 function toast(msg,undo){clearTimeout(timer);const t=$('toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>되돌리기</button>':''}`;t.hidden=false;
   if(undo)t.querySelector('button').onclick=()=>{use(clean(JSON.parse(undo)));save();t.hidden=true;draw()};timer=setTimeout(()=>t.hidden=true,undo?7000:3500)}
@@ -442,7 +442,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 let armed;$('wipe').onclick=()=>{const b=$('wipe');if(!armed){b.textContent='정말 지울까요? 한 번 더 누르세요';armed=setTimeout(()=>{armed=0;b.textContent='모든 기록 지우기'},4000);return}
   clearTimeout(armed);armed=0;b.textContent='모든 기록 지우기';const before=JSON.stringify(S);S.e=[];S.learn={};demo=false;save();draw();toast('모두 지웠어요',before)};
 $('upd').onclick=async()=>{ // 저장된 화면만 새로 받음. 기록(localStorage)은 건드리지 않음
-  toast('확인하고 있어요');try{const x=await fetch('./',{cache:'reload'});if(!x.ok)throw 0;const c=await caches.open('gagyebu-8');await c.put('./',x);location.reload()}catch{toast('인터넷 연결을 확인해 주세요')}};
+  toast('확인하고 있어요');try{const x=await fetch('./',{cache:'reload'});if(!x.ok)throw 0;const c=await caches.open('gagyebu-9');await c.put('./',x);location.reload()}catch{toast('인터넷 연결을 확인해 주세요')}};
 if(DEMO)$('upd').hidden=true;
 $('budget').oninput=e=>{const n=Math.min(1e9,+e.target.value.replace(/\D/g,''));S.budget=n;e.target.value=n?n.toLocaleString('ko-KR'):'';save()};
 
@@ -459,14 +459,14 @@ function subOpen(c,id,goalOnly){const x=S.subs.find(x=>x.id===id);subEd={c,id,go
   if(x){const E=of(at).filter(e=>subOf(e)===x);$('si').innerHTML=`<p class="m">${pname(at)} ${won(sum(E))}</p>`+names(E,null,5)}else $('si').innerHTML='';$('sdlg').showModal();$('sdlg').scrollTop=0}
 // 고정 비용 창 (n 이름, d 세부 이름, m 메모)
 $('fd').innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">${dayName(i+1)}</option>`).join('');
-function fixNow(auto){ // 새로 넣을 때 이번 달 날짜가 이미 지났으면 이번 달 것도 적을지 물음
-  const m=today().slice(0,7),nm=$('fn').value.trim(),sb=$('fs').value.trim(),d=due({day:+$('fd').value},m),n=norm(nm+sb),b=fixBase();
-  const past=!fixEd&&d<=today(),dup=past&&n&&S.e.some(x=>x.d.startsWith(m)&&norm(x.n)===n);
-  $('fcut').hidden=!b;if(b)$('fcut').querySelector('span').textContent=`지금 있는 ‘${b.n}’ ${won(b.a)}에서 빼기`;if(auto)$('fsub').checked=true;
-  const paid=b&&$('fsub').checked&&b.done>=m; // 전체 금액이 이번 달에 이미 기록됨
-  $('fl').hidden=!past||paid;$('fl').querySelector('span').textContent=`이번 달 것도 기록하기 (${md(d)})`;if(auto)$('fnow').checked=!dup;
-  $('fm').textContent=paid?`이번 달 ‘${b.n}’은(는) 이미 기록돼서 다음 달부터 나눠 적어요`:dup?'이번 달에 같은 이름의 기록이 이미 있어요':fixEd?'바꾼 내용은 다음 기록부터 적용돼요. 이미 적힌 기록은 그대로예요.':past?'':`${md(d)}부터 자동으로 기록해요`;
-  if(fcat===null&&saving())$('fm').textContent+=($('fm').textContent?'. ':'')+'분류는 ‘저축’을 새로 만들어 넣어요'}
+function fixNow(auto){ // 안내 문구와 체크 칸
+  const m=today().slice(0,7),n=norm($('fn').value+$('fs').value),b=fixBase(),swap=b&&$('fsub').checked&&canSwap(b);
+  const dup=!fixEd&&n&&S.e.some(x=>x.d.startsWith(m)&&norm(x.n)===n),late=b&&$('fsub').checked&&!swap;
+  $('fcut').hidden=!b;if(b)$('fcut').querySelector('span').textContent=`지금 있는 ‘${b.n}’ ${won(b.a)}에서 빼기`;if(auto){$('fsub').checked=true;$('fnow').checked=!dup}
+  $('fl').hidden=!!fixEd||!!(b&&$('fsub').checked);$('fl').querySelector('span').textContent='이번 달 합계에도 넣기';
+  $('fm').textContent=late?`이번 달 ‘${b.n}’ 기록을 직접 고치셨네요. 나눈 금액은 다음 달부터 들어가요`:dup?'이번 달에 같은 이름의 기록이 이미 있어요':fixEd?'바꾸면 이번 달 합계에도 반영돼요. 지난달 기록은 그대로예요.':'날짜와 상관없이 매달 합계에 들어가요';
+  if(fcat===null&&saving())$('fm').textContent+='. 분류는 ‘저축’을 새로 만들어 넣어요'}
+const canSwap=b=>recOf(b,today().slice(0,7))?.a===b.a; // 이번 달 기록을 손대지 않았을 때만 바로 나눔
 // 저축은 따로 분류. '저축' 분류가 없으면 저장할 때 만듦 (자리가 없으면 기타)
 const saving=()=>/(저축|적금|예금|청약)$/.test($('fn').value.trim()),saveCat=()=>{const i=CATS.indexOf('저축');return i>=0?i:free()<0?7:null};
 // 세부를 새로 넣을 때, 같은 이름으로 세부 없이 적어 둔 금액이 있으면 거기서 뺌 (두 번 세지 않게)
@@ -487,11 +487,12 @@ $('ff').onsubmit=e=>{e.preventDefault();const n=$('fn').value.trim(),a=+$('fa').
   if(group(n).some(f=>f.id!==fixEd&&norm(f.d)===norm(v.d))){$('fe').textContent=v.d?'같은 세부 이름이 이미 있어요':`‘${n}’이(가) 이미 있어요. 세부 이름을 적어 주세요`;return}
   if(cut&&a>b.a){$('fe').textContent=`‘${b.n}’ ${won(b.a)}보다 커요. 금액을 확인하거나 빼기 체크를 꺼 주세요`;return}
   if(mk){while(S.cats.length<v.c-8)S.cats.push(null);S.cats[v.c-8]={n:'저축',w:['적금','예금','청약']};use(S)}
-  if(x){Object.assign(x,v);while(nextDue(x)<today())x.done=shift(x.done,1)} // 날짜를 앞당겨도 지난 날짜로 몰래 적지 않음
-  else S.fix.push({id:uid(),...v,done:cut&&b.done>=m||due(v,m)<=today()&&!$('fnow').checked?m:shift(m,-1)});
+  if(x){const e=recOf(x,m),same=e&&e.a===x.a&&e.n===fullName(x);Object.assign(x,v);if(same)Object.assign(e,{n:fullName(x),a,c:x.c,d:due(x,m)})} // 직접 고친 기록은 건드리지 않음
+  else{const swap=cut&&canSwap(b);if(swap){const e=recOf(b,m);e.a-=a;if(!e.a)S.e=S.e.filter(y=>y!==e)}
+    S.fix.push({id:uid(),...v,done:(cut?swap:$('fnow').checked)?shift(m,-1):m})}
   if(cut){b.a-=a;if(!b.a)S.fix=S.fix.filter(f=>f!==b)}
   runFix();fopen=true;fgrp=norm(n);save();$('fdlg').close();draw();toast('저장했어요',before)};
-$('fdel').onclick=()=>{const before=JSON.stringify(S);S.fix=S.fix.filter(x=>x.id!==fixEd);save();$('fdlg').close();draw();toast('이제 기록하지 않아요. 지난 기록은 그대로 있어요',before)};
+$('fdel').onclick=()=>{const before=JSON.stringify(S);S.fix=S.fix.filter(x=>x.id!==fixEd);S.e=S.e.filter(x=>!(x.id.startsWith(`f:${fixEd}:`)&&x.d>today()));save();$('fdlg').close();draw();toast('이제 기록하지 않아요. 지난 기록은 그대로 있어요',before)};
 // 분류 창: i가 있으면 고치기, 없으면 추가. pick은 만든 뒤 바로 골라 줄 곳
 function catOpen(i,pick){const x=S.cats[i-8];subEd={cat:true,i,pick};$('st').textContent=x?'분류 고치기':'새 분류';$('snl').hidden=$('swl').hidden=false;$('sn').maxLength=8;$('sn').placeholder='반려동물';$('sw').placeholder='사료 간식 동물병원';
   $('sn').value=x?.n||'';$('sw').value=x?.w.join(' ')||'';$('sg').value=S.goals[i]?S.goals[i].toLocaleString('ko-KR'):'';$('se').textContent=$('si').innerHTML='';$('sp').hidden=true;$('sdel').hidden=!x;$('sdel').textContent='분류 삭제';$('sdlg').showModal();$('sdlg').scrollTop=0}
